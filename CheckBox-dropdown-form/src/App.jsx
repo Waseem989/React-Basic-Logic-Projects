@@ -78,7 +78,10 @@ export default function App() {
             <p className="mb-2 font-medium">Languages you can speak:</p>
             <div className="grid grid-cols-2 gap-2">
               {languageOptions.map((lang) => (
-                <label key={lang} className="flex cursor-pointer items-center gap-2">
+                <label
+                  key={lang}
+                  className="flex cursor-pointer items-center gap-2"
+                >
                   <input
                     type="checkbox"
                     value={lang}
@@ -92,7 +95,8 @@ export default function App() {
             </div>
           </div>
 
-          <sel ect
+          <sel
+            ect
             name="course"
             value={student.course}
             onChange={handleChange}
@@ -118,10 +122,18 @@ export default function App() {
         {submitted && (
           <div className="space-y-1 rounded-xl border border-green-300 bg-green-50 p-6">
             <h3 className="text-lg font-bold text-green-700">Submitted Data</h3>
-            <p><b>Name:</b> {submitted.name}</p>
-            <p><b>Email:</b> {submitted.email}</p>
-            <p><b>Languages:</b> {submitted.languages.join(", ")}</p>
-            <p><b>Course:</b> {submitted.course}</p>
+            <p>
+              <b>Name:</b> {submitted.name}
+            </p>
+            <p>
+              <b>Email:</b> {submitted.email}
+            </p>
+            <p>
+              <b>Languages:</b> {submitted.languages.join(", ")}
+            </p>
+            <p>
+              <b>Course:</b> {submitted.course}
+            </p>
           </div>
         )}
       </div>
