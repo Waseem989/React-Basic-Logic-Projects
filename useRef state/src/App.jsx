@@ -16,7 +16,6 @@ export default function App() {
 
   useEffect(() => () => clearInterval(timerRef.current), []); // cleanup
 
-
   const [messages, setMessages] = useState([]);
   const [text, setText] = useState("");
   const bottomRef = useRef(null);
@@ -32,12 +31,8 @@ export default function App() {
     setText("");
   };
 
-    const fileRef = useRef(null);
+  const fileRef = useRef(null);
   const [fileName, setFileName] = useState("");
-
-
-
-
 
   return (
     <>
@@ -58,11 +53,10 @@ export default function App() {
         <input value={text} onChange={(e) => setText(e.target.value)} />
         <button>Send</button>
       </form>
+      <br />
+      <br />
 
-
-      <br /><br />
-
-       <input
+      <input
         type="file"
         accept="image/*"
         ref={fileRef}
@@ -71,8 +65,6 @@ export default function App() {
       />
       <button onClick={() => fileRef.current.click()}>Upload Photo</button>
       <p>{fileName}</p>
-
-
     </>
   );
 }
