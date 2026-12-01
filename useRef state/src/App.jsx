@@ -32,6 +32,9 @@ export default function App() {
     setText("");
   };
 
+    const fileRef = useRef(null);
+  const [fileName, setFileName] = useState("");
+
 
 
 
@@ -55,6 +58,21 @@ export default function App() {
         <input value={text} onChange={(e) => setText(e.target.value)} />
         <button>Send</button>
       </form>
+
+
+      <br /><br />
+
+       <input
+        type="file"
+        accept="image/*"
+        ref={fileRef}
+        hidden
+        onChange={(e) => setFileName(e.target.files[0]?.name || "")}
+      />
+      <button onClick={() => fileRef.current.click()}>Upload Photo</button>
+      <p>{fileName}</p>
+
+
     </>
   );
 }
