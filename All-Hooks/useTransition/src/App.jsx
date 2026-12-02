@@ -18,7 +18,9 @@ function App() {
   const handleSearc = (e) => {
     const valuee = e.target.value;
     // Non-urgent update
+
     startTransition(() => {
+  
       setFilterSearc(valuee);
     });
   };
