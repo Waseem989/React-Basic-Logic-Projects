@@ -1,0 +1,26 @@
+import { useId } from "react";
+
+function App() {
+  const id = useId();
+
+  return (
+    <>
+      <div>
+        <label htmlFor={`${id}-name`}>Name</label>
+        <input id={`${id}-name`} type="text" />
+      </div>
+
+      <div>
+        <label htmlFor={`${id}-email`}>Email</label>
+        <input id={`${id}-email`} type="email" />
+      </div>
+
+      <div>
+        <label htmlFor={`${id}-password`}>Password</label>
+        <input id={`${id}-password`} type="password" />
+      </div>
+    </>
+  );
+}
+
+export default App;
