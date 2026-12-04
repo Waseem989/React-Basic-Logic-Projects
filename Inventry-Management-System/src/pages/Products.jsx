@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Search, ChevronDown, Pencil, Clock, ArrowUpDown, Tag, HandTruck } from "lucide-react";
+import { Search, ChevronDown, Pencil, Clock, ArrowUpDown, Tag, HandTruck,Numbers, CircleDollarSign, PackageCheck } from "lucide-react";
 import { Plus, Trash2 } from "lucide-react";
 import AddProduct from "../component/Addproduct";
 const products = [
@@ -337,10 +337,10 @@ function Products() {
           <table className="w-full min-w-[850px] text-left">
             <thead className="bg-[#202634]">
               <tr className="border-b border-[#343b4c] text-[10px] uppercase tracking-wider text-gray-400">
-                <th className="px-5 py-4">Product</th>
-                <th className="px-5 py-4">P-ID</th>
+                <th className="px-5 py-4">Product <Numbers /></th>
+                <th className="px-5 py-4">P-ID <PackageCheck /></th>
                 <th className="px-5 py-4">Qty <HandTruck /></th>
-                <th className="px-5 py-4">Purchase Price</th>
+                <th className="px-5 py-4">Purchase Price <CircleDollarSign /></th>
                 <th className="px-5 py-4">Selling Price <Tag /></th>
                 <th className="px-5 py-4">Status<ArrowUpDown/> </th>
                 <th className="px-5 py-4 text-center">Actions</th>
