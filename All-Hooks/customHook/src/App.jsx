@@ -3,7 +3,7 @@ import useLocalStorage from "./hook/useLocalStorage";
 
 function App() {
 
-  const [name, setName] = useLocalStorage("username", "");
+  const [name, setName] = useLocalStorage("");
 
   return (
     <div>
