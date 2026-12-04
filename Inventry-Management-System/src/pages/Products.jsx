@@ -198,14 +198,14 @@ function Products() {
 
       
 {/* Inventory Summary Cards */}
-<div className="mb-6 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+<div className="mb-2 grid grid-cols-3 gap-4 sm:grid-cols-4 lg:grid-cols-5">
 
   {/* Total Products */}
-  <div className="rounded-2xl border border-[#343b4c] bg-[#222938] p-5 shadow-xl">
-    <div className="flex items-center justify-between">
+  <div className="rounded-2xl border border-[#343b4c] bg-[#222938] p-5 shadow-xl ">
+    <div className="flex items-center justify-between ">
       <div>
         <p className="text-xs text-gray-400">Total Products</p>
-        <h2 className="mt-2 text-2xl font-bold text-white">
+        <h2 className=" text-2xl font-bold text-white">
           {productList.length}
         </h2>
       </div>
@@ -252,6 +252,21 @@ function Products() {
     <div className="flex items-center justify-between">
       <div>
         <p className="text-xs text-gray-400">Out of Stock Products</p>
+        <h2 className="mt-2 text-2xl font-bold text-rose-400">
+          {productList.filter((p) => p.quantity === 0).length}
+        </h2>
+      </div>
+
+      <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-rose-500/15 text-2xl">
+        🚫
+      </div>
+    </div>
+  </div>
+
+    <div className="rounded-2xl border border-[#343b4c] bg-[#222938] p-5 shadow-xl">
+    <div className="flex items-center justify-between">
+      <div>
+        <p className="text-xs text-gray-400">New Products Coming Soon</p>
         <h2 className="mt-2 text-2xl font-bold text-rose-400">
           {productList.filter((p) => p.quantity === 0).length}
         </h2>
