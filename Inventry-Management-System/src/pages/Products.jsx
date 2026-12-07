@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Search, ChevronDown, Pencil, Clock, ArrowUpDown, Tag, HandTruck,Numbers, CircleDollarSign, PackageCheck } from "lucide-react";
+import { Search, ChevronDown, Pencil, Clock, ArrowUpDown, Tag, HandTruck,Numbers, CircleDollarSign, PackageCheck, ArrowRightLeft } from "lucide-react";
 import { Plus, Trash2 } from "lucide-react";
 import AddProduct from "../component/Addproduct";
 const products = [
