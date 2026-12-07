@@ -2,81 +2,11 @@ import { useState } from "react";
 import { Search, ChevronDown, Pencil, Clock, ArrowUpDown, Tag, HandTruck,Numbers, CircleDollarSign, PackageCheck, ArrowRightLeft } from "lucide-react";
 import { Plus, Trash2 } from "lucide-react";
 import AddProduct from "../component/Addproduct";
-const products = [
-  {
-    id: 1,
-    name: "Basmati Rice",
-    productId: "03J3XQAL",
-    category: "Food",
-    quantity: 0,
-    purchasePrice: 10,
-    sellingPrice: 20,
-    image: "🍚",
-  },
-  {
-    id: 2,
-    name: "Strawberry Milk",
-    productId: "Q03B0B89",
-    category: "Drinks",
-    quantity: 701,
-    purchasePrice: 15,
-    sellingPrice: 25,
-    image: "🥛",
-  },
-  {
-    id: 3,
-    name: "PawaFlex PowerBank",
-    productId: "45V7BEA",
-    category: "Electronics",
-    quantity: 9,
-    purchasePrice: 1500,
-    sellingPrice: 2000,
-    image: "🔋",
-  },
-  {
-    id: 4,
-    name: "IPHONE 17 PRO MAX 512GB RED",
-    productId: "SSZAEO84",
-    category: "Electronics",
-    quantity: 98,
-    purchasePrice: 350000,
-    sellingPrice: 380000,
-    image: "📱",
-  },
-  {
-    id: 5,
-    name: "IPHONE 17 PRO 256GB GREEN",
-    productId: "65ELBE91",
-    category: "Electronics",
-    quantity: 99,
-    purchasePrice: 300000,
-    sellingPrice: 330000,
-    image: "📱",
-  },
-  {
-    id: 6,
-    name: "Watch",
-    productId: "KKTZEP9",
-    category: "Accessories",
-    quantity: 99,
-    purchasePrice: 1000,
-    sellingPrice: 1500,
-    image: "⌚",
-  },
-  {
-    id: 7,
-    name: "Roja Perfume",
-    productId: "0BDA4NV",
-    category: "Accessories",
-    quantity: 100,
-    purchasePrice: 5000,
-    sellingPrice: 6500,
-    image: "🧴",
-  },
-];
+import { useInventory } from "../context/InventoryContext";
+
 
 function Products() {
-  const [productList, setProductList] = useState(products);
+  const { productList, setProductList } = useInventory();
 
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("All Categories");
@@ -180,21 +110,7 @@ function Products() {
 
   return (
     <div className="min-h-screen bg-[#191d29] p-4 text-white sm:p-6">
-      {/* Header */}
-      <div className="mb-6">
-        <div className="flex items-center gap-3">
-          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#252e40] text-blue-400">
-            <span className="text-xl">📦</span>
-          </div>
-
-          <div>
-            <p className="text-[10px] uppercase tracking-widest text-gray-500">
-              Home / Inventory
-            </p>
-            <h1 className="text-xl font-bold">Product Listing</h1>
-          </div>
-        </div>
-      </div>
+     
 
       
 {/* Inventory Summary Cards */}
