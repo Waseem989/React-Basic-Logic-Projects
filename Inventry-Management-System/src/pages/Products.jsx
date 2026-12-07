@@ -358,7 +358,7 @@ function Products() {
                 <th className="px-5 py-4">Purchase Price <CircleDollarSign /></th>
                 <th className="px-5 py-4">Selling Price <Tag /></th>
                 <th className="px-5 py-4">Status<ArrowUpDown/> </th>
-                <th className="px-5 py-4 text-center">Actions</th>
+                <th className="px-5 py-4 text-center">Actions <ArrowRightLeft /></th>
               </tr>
             </thead>
 
