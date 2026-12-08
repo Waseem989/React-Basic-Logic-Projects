@@ -154,6 +154,8 @@ const produc = [
 
 const ProductContext = createContext();
 
+
+
 export const ProductProvider = ({ children }) => {
   const [products, setProducts] = useState(produc);
 
@@ -175,3 +177,6 @@ export const ProductProvider = ({ children }) => {
 };
 
 export const useProducts = () => useContext(ProductContext);
+
+
+const InvoiceContext = createContext();
