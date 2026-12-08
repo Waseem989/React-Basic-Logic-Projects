@@ -6,20 +6,19 @@ function Addproduct({ product, onSave, onClose }) {
   const [formData, setFormData] = useState({
     name: product?.name || "",
     productId: product?.productId || "",
-    category: product?.category || "Food",
+    category: product?.category || "",
     quantity: product?.quantity ?? "",
     purchasePrice: product?.purchasePrice ?? "",
     sellingPrice: product?.sellingPrice ?? "",
     image: product?.image || "📦",
   });
 
+  // Jab bhi koi input badle, formData mein sirf wahi field update karo
   const handleChange = (e) => {
-    const { name, value } = e.target;
+    const fieldName = e.target.name;
+    const newValue = e.target.value;
 
-    setFormData((prev) => ({
-      ...prev,
-      [name]: value,
-    }));
+    setFormData({ ...formData, [fieldName]: newValue });
   };
 
   const handleSubmit = (e) => {

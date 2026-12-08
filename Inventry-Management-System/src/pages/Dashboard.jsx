@@ -1,4 +1,3 @@
-import { useMemo } from "react";
 import {
   AreaChart,
   Area,
@@ -30,128 +29,111 @@ import { useInventory } from "../context/InventoryContext";
 function Dashboard() {
   const { productList, sales } = useInventory();
 
-  const formatPrice = (price) =>
-    `Rs. ${Number(price || 0).toLocaleString("en-PK")}`;
+  const formatPrice = (price) => {
+    return "Rs. " + Number(price || 0).toLocaleString("en-PK");
+  };
 
-  // Calculate dashboard statistics
-  const stats = useMemo(() => {
-    const totalRevenue = sales.reduce(
-      (sum, invoice) => sum + Number(invoice.total || 0),
-      0,
-    );
+  // ---------- 1. Upar wale 4 cards ke numbers ----------
+  let totalRevenue = 0; // saari sales ka paisa
+  let totalUnitsSold = 0; // kitne items bike
+  const totalOrders = sales.length; // kitne invoices bane
 
-    const totalOrders = sales.length;
+  for (let i = 0; i < sales.length; i++) {
+    totalRevenue = totalRevenue + Number(sales[i].total);
 
-    const totalUnitsSold = sales.reduce(
-      (sum, invoice) =>
-        sum +
-        invoice.items.reduce(
-          (itemSum, item) => itemSum + Number(item.quantity || 0),
-          0,
-        ),
-      0,
-    );
+    for (let j = 0; j < sales[i].items.length; j++) {
+      totalUnitsSold = totalUnitsSold + Number(sales[i].items[j].quantity);
+    }
+  }
 
-    const lowStock = productList.filter(
-      (product) =>
-        Number(product.quantity) > 0 && Number(product.quantity) <= 50,
-    ).length;
+  // ---------- 2. Stock status count (50 se kam = low stock) ----------
+  let inStockCount = 0;
+  let lowStock = 0;
+  let outOfStock = 0;
 
-    const outOfStock = productList.filter(
-      (product) => Number(product.quantity) <= 0,
-    ).length;
+  for (let i = 0; i < productList.length; i++) {
+    const qty = Number(productList[i].quantity);
 
-    return {
-      totalRevenue,
-      totalOrders,
-      totalUnitsSold,
-      lowStock,
-      outOfStock,
-      totalProducts: productList.length,
-    };
-  }, [sales, productList]);
+    if (qty <= 0) {
+      outOfStock = outOfStock + 1;
+    } else if (qty <= 50) {
+      lowStock = lowStock + 1;
+    } else {
+      inStockCount = inStockCount + 1;
+    }
+  }
 
-  // Revenue for last 7 days
-  const revenueData = useMemo(() => {
-    const days = [];
+  const stats = { totalRevenue, totalOrders, totalUnitsSold, lowStock, outOfStock };
 
-    for (let i = 6; i >= 0; i--) {
-      const date = new Date();
-      date.setHours(0, 0, 0, 0);
-      date.setDate(date.getDate() - i);
+  // Pie chart ka data
+  const stockData = [
+    { name: "In Stock", value: inStockCount, color: "#10b981" },
+    { name: "Low Stock", value: lowStock, color: "#f59e0b" },
+    { name: "Out of Stock", value: outOfStock, color: "#f43f5e" },
+  ];
 
-      const nextDate = new Date(date);
-      nextDate.setDate(nextDate.getDate() + 1);
+  // ---------- 3. Pichhle 7 din ki revenue (area chart) ----------
+  const revenueData = [];
 
-      const revenue = sales
-        .filter((invoice) => {
-          const invoiceDate = new Date(invoice.date);
-          return invoiceDate >= date && invoiceDate < nextDate;
-        })
-        .reduce((sum, invoice) => sum + Number(invoice.total || 0), 0);
+  for (let i = 6; i >= 0; i--) {
+    // i din pehle ki date (raat 12 baje se shuru)
+    const dayStart = new Date();
+    dayStart.setHours(0, 0, 0, 0);
+    dayStart.setDate(dayStart.getDate() - i);
 
-      days.push({
-        day: date.toLocaleDateString("en-US", {
-          weekday: "short",
-        }),
-        revenue,
-      });
+    // agle din ki shuruaat
+    const dayEnd = new Date(dayStart);
+    dayEnd.setDate(dayEnd.getDate() + 1);
+
+    // Is din ke sab invoices ka total jodo
+    let dayRevenue = 0;
+    for (let j = 0; j < sales.length; j++) {
+      const invoiceDate = new Date(sales[j].date);
+      if (invoiceDate >= dayStart && invoiceDate < dayEnd) {
+        dayRevenue = dayRevenue + Number(sales[j].total);
+      }
     }
 
-    return days;
-  }, [sales]);
-
-  // Top selling products
-  const topProducts = useMemo(() => {
-    const productSales = {};
-
-    sales.forEach((invoice) => {
-      invoice.items.forEach((item) => {
-        if (!productSales[item.name]) {
-          productSales[item.name] = 0;
-        }
-
-        productSales[item.name] += Number(item.quantity || 0);
-      });
+    revenueData.push({
+      day: dayStart.toLocaleDateString("en-US", { weekday: "short" }),
+      revenue: dayRevenue,
     });
+  }
 
-    return Object.entries(productSales)
-      .map(([name, quantity]) => ({
-        name: name.length > 14 ? name.substring(0, 14) + "..." : name,
-        quantity,
-      }))
-      .sort((a, b) => b.quantity - a.quantity)
-      .slice(0, 5);
-  }, [sales]);
+  // ---------- 4. Best selling products (top 5) ----------
+  // Pehle har product ki total quantity jodo, e.g. { "Watch": 3, "Rice": 10 }
+  const productSales = {};
 
-  // Stock status
-  const stockData = useMemo(() => {
-    const inStock = productList.filter(
-      (product) => Number(product.quantity) > 50,
-    ).length;
+  for (let i = 0; i < sales.length; i++) {
+    for (let j = 0; j < sales[i].items.length; j++) {
+      const item = sales[i].items[j];
 
-    const lowStock = productList.filter(
-      (product) =>
-        Number(product.quantity) > 0 && Number(product.quantity) <= 50,
-    ).length;
+      if (productSales[item.name] === undefined) {
+        productSales[item.name] = 0;
+      }
+      productSales[item.name] = productSales[item.name] + Number(item.quantity);
+    }
+  }
 
-    const outOfStock = productList.filter(
-      (product) => Number(product.quantity) <= 0,
-    ).length;
+  // Object ko list (array) mein badlo
+  const topProducts = [];
+  for (const name in productSales) {
+    // Lamba naam chhota karo taake chart mein fit ho
+    let shortName = name;
+    if (name.length > 14) {
+      shortName = name.substring(0, 14) + "...";
+    }
+    topProducts.push({ name: shortName, quantity: productSales[name] });
+  }
 
-    return [
-      { name: "In Stock", value: inStock, color: "#10b981" },
-      { name: "Low Stock", value: lowStock, color: "#f59e0b" },
-      { name: "Out of Stock", value: outOfStock, color: "#f43f5e" },
-    ];
-  }, [productList]);
+  // Zyada bikne wale pehle, phir sirf top 5 rakho
+  topProducts.sort((a, b) => b.quantity - a.quantity);
+  topProducts.splice(5);
 
-  // Recent invoices
-  const recentSales = useMemo(() => {
-    return [...sales]
-      .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
-      .slice(0, 5);
-  }, [sales]);
+  // ---------- 5. Recent 5 invoices (naye pehle) ----------
+  const recentSales = [...sales];
+  recentSales.sort((a, b) => new Date(b.date) - new Date(a.date));
+  recentSales.splice(5);
 
   const statCards = [
     {

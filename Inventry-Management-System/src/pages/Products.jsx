@@ -16,27 +16,46 @@ function Products() {
   const [showModal, setShowModal] = useState(false);
   const [editingProduct, setEditingProduct] = useState(null);
 
-  // Get unique categories
-  const categories = [
-    "All Categories",
-    ...new Set(productList.map((p) => p.category)),
-  ];
+  // Categories ki list (duplicate nahi)
+  const categories = ["All Categories"];
+  for (let i = 0; i < productList.length; i++) {
+    if (!categories.includes(productList[i].category)) {
+      categories.push(productList[i].category);
+    }
+  }
 
-  // Search and category filtering
-  const filteredProducts = productList.filter((product) => {
+  // Search aur category filter
+  const filteredProducts = [];
+  for (let i = 0; i < productList.length; i++) {
+    const product = productList[i];
+    const text = search.toLowerCase();
+
     const matchesSearch =
-      product.name.toLowerCase().includes(search.toLowerCase()) ||
-      product.category.toLowerCase().includes(search.toLowerCase()) ||
-      product.productId.toLowerCase().includes(search.toLowerCase());
+      product.name.toLowerCase().includes(text) ||
+      product.category.toLowerCase().includes(text) ||
+      product.productId.toLowerCase().includes(text);
 
     const matchesCategory =
       category === "All Categories" || product.category === category;
 
-    return matchesSearch && matchesCategory;
-  });
+    if (matchesSearch && matchesCategory) {
+      filteredProducts.push(product);
+    }
+  }
 
   // Apply show entries limit
   const visibleProducts = filteredProducts.slice(0, showCount);
+
+  // Summary cards ke counts
+  let inStockCount = 0;
+  let lowStockCount = 0;
+  let outOfStockCount = 0;
+  for (let i = 0; i < productList.length; i++) {
+    const qty = productList[i].quantity;
+    if (qty === 0) outOfStockCount++;
+    else if (qty <= 50) lowStockCount++;
+    else inStockCount++;
+  }
 
   // Get stock status
   const getStatus = (quantity) => {
@@ -69,23 +88,23 @@ function Products() {
     setShowModal(true);
   };
 
-  // Add or update product
+  // Add ya Update product (form submit hone par)
   const handleSave = (formData) => {
     if (editingProduct) {
-      // Update existing product
-      setProductList((prev) =>
-        prev.map((item) =>
-          item.id === editingProduct.id ? { ...item, ...formData } : item,
-        ),
-      );
+      // UPDATE: wohi product dhundo aur naya data daal do
+      const newList = [];
+      for (let i = 0; i < productList.length; i++) {
+        if (productList[i].id === editingProduct.id) {
+          newList.push({ ...productList[i], ...formData });
+        } else {
+          newList.push(productList[i]);
+        }
+      }
+      setProductList(newList);
     } else {
-      // Add new product
-      const newProduct = {
-        id: Date.now(), 
-        ...formData,
-      };
-
-      setProductList((prev) => [...prev, newProduct]);
+      // ADD: naya product list ke end mein
+      const newProduct = { id: Date.now(), ...formData };
+      setProductList([...productList, newProduct]);
     }
 
     setShowModal(false);
@@ -97,10 +116,14 @@ function Products() {
     const confirmDelete = window.confirm(
       "Are you sure you want to delete this product?",
     );
-
     if (!confirmDelete) return;
 
-    setProductList((prev) => prev.filter((product) => product.id !== id));
+    // Is id ke ilawa baaki sab products rakho
+    const newList = [];
+    for (let i = 0; i < productList.length; i++) {
+      if (productList[i].id !== id) newList.push(productList[i]);
+    }
+    setProductList(newList);
   };
 
   // Product history
@@ -138,7 +161,7 @@ function Products() {
       <div>
         <p className="text-xs text-gray-400">In Stock Products</p>
         <h2 className="mt-2 text-2xl font-bold text-emerald-400">
-          {productList.filter((p) => p.quantity > 50).length}
+          {inStockCount}
         </h2>
       </div>
 
@@ -153,7 +176,7 @@ function Products() {
       <div>
         <p className="text-xs text-gray-400">Low Stock Products</p>
         <h2 className="mt-2 text-2xl font-bold text-emerald-400">
-          {productList.filter((p) => p.quantity <= 50 && p.quantity > 0).length}
+          {lowStockCount}
         </h2>
       </div>
 
@@ -169,7 +192,7 @@ function Products() {
       <div>
         <p className="text-xs text-gray-400">Out of Stock Products</p>
         <h2 className="mt-2 text-2xl font-bold text-rose-400">
-          {productList.filter((p) => p.quantity === 0).length}
+          {outOfStockCount}
         </h2>
       </div>
 
@@ -184,7 +207,7 @@ function Products() {
       <div>
         <p className="text-xs text-gray-400">New Products Coming Soon</p>
         <h2 className="mt-2 text-2xl font-bold text-rose-400">
-          {productList.filter((p) => p.quantity === 0).length}
+          {outOfStockCount}
         </h2>
       </div>
 

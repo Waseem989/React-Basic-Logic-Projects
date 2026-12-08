@@ -1,5 +1,5 @@
 
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import {
   Search,
   Plus,
@@ -8,7 +8,6 @@ import {
   Printer,
   Receipt,
   ShoppingCart,
-  Package,
   CheckCircle,
   AlertCircle,
 } from "lucide-react";
@@ -24,33 +23,61 @@ function Invoice() {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
 
-  // Format currency
-  const formatPrice = (price) =>
-    `Rs. ${Number(price || 0).toLocaleString("en-PK")}`;
+  // Price ko "Rs. 1,500" format mein dikhana
+  const formatPrice = (price) => {
+    return "Rs. " + Number(price || 0).toLocaleString("en-PK");
+  };
 
-  // Categories
-  const categories = [
-    "All",
-    ...new Set(
-      productList.map((product) => product.category).filter(Boolean)
-    ),
-  ];
+  // Categories ki list (duplicate nahi honi chahiye)
+  const categories = ["All"];
+  for (let i = 0; i < productList.length; i++) {
+    const cat = productList[i].category;
+    if (cat && !categories.includes(cat)) {
+      categories.push(cat);
+    }
+  }
 
-  // Filter products
-  const filteredProducts = useMemo(() => {
-    return productList.filter((product) => {
-      const matchesSearch =
-        product.name?.toLowerCase().includes(search.toLowerCase()) ||
-        product.productId?.toLowerCase().includes(search.toLowerCase());
+  // Search + category ke hisaab se products filter karna
+  const filteredProducts = [];
+  for (let i = 0; i < productList.length; i++) {
+    const product = productList[i];
+    const text = search.toLowerCase();
 
-      const matchesCategory =
-        category === "All" || product.category === category;
+    const nameMatch = product.name.toLowerCase().includes(text);
+    const idMatch = product.productId.toLowerCase().includes(text);
+    const categoryMatch = category === "All" || product.category === category;
 
-      return matchesSearch && matchesCategory;
-    });
-  }, [productList, search, category]);
+    if ((nameMatch || idMatch) && categoryMatch) {
+      filteredProducts.push(product);
+    }
+  }
 
-  // Add product to cart
+  // Cart mein se item dhundne ka chota helper (nahi mila to null)
+  const findInCart = (id) => {
+    for (let i = 0; i < cart.length; i++) {
+      if (cart[i].id === id) return cart[i];
+    }
+    return null;
+  };
+
+  // Cart ke ek item ki quantity change karna (change = +1 ya -1)
+  const changeCartQuantity = (id, change) => {
+    const newCart = [];
+    for (let i = 0; i < cart.length; i++) {
+      const item = cart[i];
+      if (item.id === id) {
+        const newQty = item.quantity + change;
+        if (newQty > 0) {
+          newCart.push({ ...item, quantity: newQty });
+        } // qty 0 ho gayi to item cart mein push hi nahi karte (remove)
+      } else {
+        newCart.push(item);
+      }
+    }
+    setCart(newCart);
+  };
+
+  // Product ko cart mein add karna
   const addToInvoice = (product) => {
     setError("");
     setSuccess("");
@@ -60,84 +87,69 @@ function Invoice() {
       return;
     }
 
-    const existingItem = cart.find((item) => item.id === product.id);
+    const existingItem = findInCart(product.id);
 
-    if (existingItem) {
+    if (existingItem === null) {
+      // Pehli baar add ho raha hai -> quantity 1
+      setCart([...cart, { ...product, quantity: 1 }]);
+    } else {
+      // Pehle se cart mein hai -> stock se zyada nahi ja sakte
       if (existingItem.quantity >= product.quantity) {
-        setError(`Only ${product.quantity} units are available.`);
+        setError("Only " + product.quantity + " units are available.");
         return;
       }
-
-      setCart((prev) =>
-        prev.map((item) =>
-          item.id === product.id
-            ? { ...item, quantity: item.quantity + 1 }
-            : item
-        )
-      );
-    } else {
-      setCart((prev) => [...prev, { ...product, quantity: 1 }]);
+      changeCartQuantity(product.id, 1);
     }
   };
 
-  // Increase quantity
+  // + button
   const increaseQuantity = (id) => {
     setError("");
     setSuccess("");
 
-    const product = productList.find((item) => item.id === id);
-    const cartItem = cart.find((item) => item.id === id);
+    // Original product dhundo taake stock pata chale
+    let product = null;
+    for (let i = 0; i < productList.length; i++) {
+      if (productList[i].id === id) product = productList[i];
+    }
 
-    if (!product || !cartItem) return;
+    const cartItem = findInCart(id);
+    if (product === null || cartItem === null) return;
 
     if (cartItem.quantity >= product.quantity) {
-      setError(`Only ${product.quantity} units are available.`);
+      setError("Only " + product.quantity + " units are available.");
       return;
     }
 
-    setCart((prev) =>
-      prev.map((item) =>
-        item.id === id
-          ? { ...item, quantity: item.quantity + 1 }
-          : item
-      )
-    );
+    changeCartQuantity(id, 1);
   };
 
-  // Decrease quantity
+  // - button
   const decreaseQuantity = (id) => {
     setError("");
     setSuccess("");
-
-    setCart((prev) =>
-      prev
-        .map((item) =>
-          item.id === id
-            ? { ...item, quantity: item.quantity - 1 }
-            : item
-        )
-        .filter((item) => item.quantity > 0)
-    );
+    changeCartQuantity(id, -1);
   };
 
-  // Remove item
+  // Trash button: item poora hata do
   const removeItem = (id) => {
-    setCart((prev) => prev.filter((item) => item.id !== id));
     setError("");
     setSuccess("");
+
+    const newCart = [];
+    for (let i = 0; i < cart.length; i++) {
+      if (cart[i].id !== id) newCart.push(cart[i]);
+    }
+    setCart(newCart);
   };
 
-  // Cart calculations
-  const total = cart.reduce(
-    (sum, item) =>
-      sum + Number(item.sellingPrice) * item.quantity,
-    0
-  );
-
-  const totalItems = cart.reduce(
-    (sum, item) => sum + item.quantity,
-    0
-  );
+  // Cart ka total price aur total items
+  let total = 0;
+  let totalItems = 0;
+  for (let i = 0; i < cart.length; i++) {
+    total = total + Number(cart[i].sellingPrice) * cart[i].quantity;
+    totalItems = totalItems + cart[i].quantity;
+  }
 
   // Generate invoice
   const generateInvoice = () => {
@@ -167,23 +179,16 @@ function Invoice() {
     window.print();
   };
 
-  // Inventory statistics
-  const totalProducts = productList.length;
-
-  const inStock = productList.filter(
-    (product) => product.quantity > 50
-  ).length;
-
-  const lowStock = productList.filter(
-    (product) => product.quantity > 0 && product.quantity <= 50
-  ).length;
-
-  const outOfStock = productList.filter(
-    (product) => product.quantity <= 0
-  ).length;
-
   // Show generated slip when cart is empty
   const showGeneratedSlip = generatedInvoice && cart.length === 0;
+
+  // Slip par total quantity
+  let slipQuantity = 0;
+  if (generatedInvoice) {
+    for (let i = 0; i < generatedInvoice.items.length; i++) {
+      slipQuantity = slipQuantity + generatedInvoice.items[i].quantity;
+    }
+  }
 
   return (
     <div className="min-h-screen bg-[#191e2b] p-4 text-white sm:p-6">
@@ -330,9 +335,7 @@ function Invoice() {
                 const lowStock =
                   product.quantity > 0 && product.quantity <= 50;
 
-                const cartItem = cart.find(
-                  (item) => item.id === product.id
-                );
+                const cartItem = findInCart(product.id);
 
                 return (
                   <div
@@ -520,17 +523,14 @@ function Invoice() {
                 <div className="mb-3 flex justify-between text-xs text-gray-400">
                   <span>Total Quantity</span>
                   <span>
-                    {generatedInvoice.items.reduce(
-                      (sum, item) => sum + item.quantity,
-                      0
-                    )}
+                    {slipQuantity}
                   </span>
                 </div>
 
                 <div className="flex justify-between text-sm font-bold">
                   <span className="text-white">Grand Total</span>
                   <span className="print-total text-lg text-blue-400">
-                    {formatPrice(generatedInvoice.total)}
+                    {formatPrice9(generatedInvoice.total)}
                   </span>
                 </div>
               </div>
@@ -683,6 +683,12 @@ function Invoice() {
 
                 <div className="mb-4 flex justify-between text-xs text-gray-400">
                   <span>Subtotal</span>
+                  <span className="font-medium text-gray-200">
+                    {formatPrice(total)}
+                  </span>
+                </div>
+                <div className="mb-4 flex justify-between text-xs text-gray-400">
+                  <span>Taxxxx</span>
                   <span className="font-medium text-gray-200">
                     {formatPrice(total)}
                   </span>
