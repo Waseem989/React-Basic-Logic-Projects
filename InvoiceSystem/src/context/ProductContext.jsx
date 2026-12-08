@@ -151,10 +151,8 @@ const produc = [
     image: "🎒",
   },
 ];
-
+{/* Product Cpntext */}
 const ProductContext = createContext();
-
-
 
 export const ProductProvider = ({ children }) => {
   const [products, setProducts] = useState(produc);
@@ -176,7 +174,23 @@ export const ProductProvider = ({ children }) => {
   );
 };
 
+
+{/* Invoice Context*/}
 export const useProducts = () => useContext(ProductContext);
 
-
 const InvoiceContext = createContext();
+export const InvoiceProvider = ({ children }) => {
+  const [invoices, setInvoices] = useState([]);
+
+  const addInvoice = (invoice) => setInvoices((prev) => [...prev, invoice]);
+
+  const deleteInvoice = (id) =>
+    setInvoices((prev) => prev.filter((invoice) => invoice.id !== id));
+  return (
+    <InvoiceContext.Provider value={{ invoices, addInvoice, deleteInvoice }}>
+      {children}
+    </InvoiceContext.Provider>
+  );
+};
+
+export const useInvoices = () => useContext(InvoiceContext);
