@@ -4,7 +4,7 @@ import Add from "../component/Add";
 import { useProducts } from "../context/ProductContext";
 
 const Inventry = () => {
-const { products, deleteProduct } = useProducts();
+const { products, deleteProduct, updateProduct } = useProducts();
 const[showModel, setShowModel] = useState(false);
 
   return (
@@ -103,7 +103,8 @@ const[showModel, setShowModel] = useState(false);
                   className="flex-1 bg-blue-600 hover:bg-blue-700
             text-white font-medium py-2.5 rounded-lg
             transition active:scale-97"
-                >
+                  onClick={() => updateProduct(product.id)}
+                  >
                   Edit
                 </button>
 
