@@ -151,7 +151,9 @@ const produc = [
     image: "🎒",
   },
 ];
-{/* Product Cpntext */}
+{
+  /* Product Cpntext */
+}
 const ProductContext = createContext();
 
 export const ProductProvider = ({ children }) => {
@@ -174,8 +176,9 @@ export const ProductProvider = ({ children }) => {
   );
 };
 
-
-{/* Invoice Context*/}
+{
+  /* Invoice Context*/
+}
 export const useProducts = () => useContext(ProductContext);
 
 const InvoiceContext = createContext();
@@ -194,3 +197,61 @@ export const InvoiceProvider = ({ children }) => {
 };
 
 export const useInvoices = () => useContext(InvoiceContext);
+const CartContext = createContext();
+
+export const CartProvider = ({ children }) => {
+  const [cart, setCart] = useState([]);
+
+  const addCart = (item) => {
+    setCart((prev) => {
+      const exist = prev.find((old) => old.id === item.id);
+
+      if (exist) {
+        // stock se zyada nahi
+        if (exist.qty >= item.quantity) return prev;
+        return prev.map((old) =>
+          old.id === item.id ? { ...old, qty: old.qty + 1 } : old
+        );
+      }
+      return [...prev, { ...item, qty: 1 }];
+    });
+  };
+
+  const increaseQty = (id) => {
+    setCart((prev) =>
+      prev.map((old) =>
+        old.id === id && old.qty < old.quantity
+          ? { ...old, qty: old.qty + 1 }
+          : old
+      )
+    );
+  };
+
+  const decreaseQty = (id) => {
+    setCart((prev) =>
+      prev
+        .map((old) => (old.id === id ? { ...old, qty: old.qty - 1 } : old))
+        .filter((old) => old.qty > 0)
+    );
+  };
+
+  const removeFromCart = (id) => {
+    setCart((prev) => prev.filter((old) => old.id !== id));
+  };
+
+  const clearCart = () => setCart([]);
+
+  return (
+    <CartContext.Provider
+      value={{ cart, addCart, increaseQty, decreaseQty, removeFromCart, clearCart }}
+    >
+      {children}
+    </CartContext.Provider>
+  );
+};
+
+export const useCart = () => {
+  const context = useContext(CartContext);
+  if (!context) throw new Error("useCart must be used inside CartProvider");
+  return context;
+};
