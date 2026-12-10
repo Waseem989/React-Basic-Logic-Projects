@@ -29,6 +29,12 @@ const Navbar = () => {
         >
           Invoices
         </NavLink>
+        <NavLink
+          to="/Slip"
+          className={linkClass}
+        >
+          Histry Invoic
+        </NavLink>
       </nav>
     </div>
   );

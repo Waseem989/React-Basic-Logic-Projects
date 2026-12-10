@@ -158,6 +158,7 @@ const ProductContext = createContext();
 
 export const ProductProvider = ({ children }) => {
   const [products, setProducts] = useState(produc);
+  
 
   const addNewProduct = (product) => setProducts((prev) => [...prev, product]);
 
@@ -186,7 +187,7 @@ export const InvoiceProvider = ({ children }) => {
   const [invoices, setInvoices] = useState([]);
 
   const addInvoice = (invoice) => setInvoices((prev) => [...prev, invoice]);
-
+const updateInvoice =(id,updateInvoice)=>setInvoices((prev)=>prev.map((p)=>(p.id=== id? updateInvoice:p)))
   const deleteInvoice = (id) =>
     setInvoices((prev) => prev.filter((invoice) => invoice.id !== id));
   return (

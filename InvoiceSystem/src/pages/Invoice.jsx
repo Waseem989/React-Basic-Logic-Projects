@@ -1,9 +1,11 @@
 import React from "react";
 import { useState } from "react";
 import { useProducts } from "../context/ProductContext";
-import { useCart } from "../context/ProductContext";
+import { useCart, useInvoices } from "../context/ProductContext";
+
 const Invoice = () => {
   const { products } = useProducts();
+  const{addInvoice}=useInvoices();
 
   const { cart, addCart, increaseQty, decreaseQty, removeFromCart, clearCart } =
     useCart();
@@ -13,11 +15,43 @@ const Invoice = () => {
     0,
   );
 
+  {/* inVoice Add */}
+  const handleGenerateInvoice = () => {
+  if (cart.length === 0) {
+    alert("Please add products first!");
+    return;
+  }
+
+  const newInvoice = {
+    id: Date.now(),
+    invoiceNumber: `INV-${Date.now()}`,
+    date: new Date().toLocaleString(),
+
+    items: cart.map((item) => ({
+      id: item.id,
+      name: item.name,
+      productId: item.productId,
+      sellingPrice: item.sellingPrice,
+      qty: item.qty,
+      total: item.qty * item.sellingPrice,
+    })),
+
+    totalItems,
+    totalAmount,
+  };
+
+  addInvoice(newInvoice);
+
+  clearCart();
+
+  alert("Invoice generated successfully!");
+};
+
   return (
     <div className="flex flex-col lg:flex-row gap-6 p-4">
       {/* Products Grid */}
       <div className="flex-1">
-        <div className="grid md:grid-cols-3 gap-4 grid-cols-2">
+        <div className="grid md:grid-cols-4 gap-4 grid-cols-3">
           {products.map((product) => (
             <div
               key={product.id}
@@ -173,7 +207,7 @@ const Invoice = () => {
                   </span>
                 </div>
 
-                <button className="w-full bg-green-600 hover:bg-green-700 text-white font-semibold py-3 rounded-lg transition active:scale-95">
+                <button className="w-full bg-green-600 hover:bg-green-700 text-white font-semibold py-3 rounded-lg transition active:scale-95"  onClick={handleGenerateInvoice}>
                   Generate Invoice
                 </button>
                 <button
