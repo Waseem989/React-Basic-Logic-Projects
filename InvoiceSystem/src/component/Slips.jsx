@@ -1,6 +1,8 @@
 import React from "react";
 import { useInvoices } from "../context/ProductContext";
 
+
+
 const Slip = () => {
   const { invoices } = useInvoices();
 
