@@ -2,6 +2,7 @@
 import express from "express";
 import dotenv from "dotenv";
 import connectDB from "./src/config/db.js";
+import authRoutes from "./src/routes/authRoutes.js";
 
 // Load environment variables
 dotenv.config();
@@ -10,6 +11,14 @@ const app = express();
 
 // Middleware
 app.use(express.json());
+
+// Debug incoming request body
+app.use((req, res, next) => {
+  console.log("Request Body:", req.body);
+  next();
+});
+
+app.use("/api/auth", authRoutes);
 
 // Connect MongoDB
 await connectDB();
