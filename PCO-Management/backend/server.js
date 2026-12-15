@@ -1,22 +1,27 @@
 
-// Import Express package
 import express from "express";
+import dotenv from "dotenv";
+import connectDB from "./src/config/db.js";
 
-// Create Express application
+// Load environment variables
+dotenv.config();
+
 const app = express();
 
-// Define server port
-const PORT = 5000;
-
-// Middleware to read JSON data
+// Middleware
 app.use(express.json());
 
-// First API route
+// Connect MongoDB
+await connectDB();
+
+// Test API route
 app.get("/", (req, res) => {
   res.send("PCO Shop Management Backend is Running!");
 });
 
 // Start server
+const PORT = process.env.PORT || 5000;
+
 app.listen(PORT, () => {
-  console.log(`Server running on http://localhost:${PORT}`);
+  console.log(`Server running on port ${PORT}`);
 });
