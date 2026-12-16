@@ -12,7 +12,7 @@ function Navbar() {
   const out = () => { logout(); nav('/login'); };
   return (
     <header className="nav">
-      <Link to="/" className="brand">📚 BlogShelf</Link>
+      <Link to="/" className="brand">📚 Waseem BlogShelf</Link>
       <nav>
         {user?.role === 'user' && (
           <>
@@ -25,7 +25,7 @@ function Navbar() {
         {!user && (
           <>
             <NavLink to="/login">Login</NavLink>
-            <NavLink to="/register">Register</NavLink>
+            
             <NavLink to="/admin-login" className="admin-btn">Admin Login</NavLink>
           </>
         )}
