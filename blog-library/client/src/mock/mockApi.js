@@ -73,19 +73,20 @@ route('POST', '/auth/register', ({ body }) => {
   const { name, email, password } = body || {};
   if (!name || !email || !password) fail('All fields are required');
   if (password.length < 6) fail('Password must be at least 6 characters');
-  if (db.users.some((u) => u.email === email.toLowerCase())) fail('This email is already registered', 409);
-  const u = { _id: newId('u'), name, email: email.toLowerCase(), password, blocked: false, createdAt: now() };
+  if (db.users.some((u) => u.email === email.trim().toLowerCase())) fail('This email is already registered', 409);
+  const u = { _id: newId('u'), name: name.trim(), email: email.trim().toLowerCase(), password, blocked: false, createdAt: now() };
   db.users.push(u);
   return { token: `user:${u._id}`, user: { id: u._id, name: u.name, email: u.email, role: 'user' } };
 });
 route('POST', '/auth/login', ({ body }) => {
-  const u = db.users.find((x) => x.email === (body?.email || '').toLowerCase());
+  const u = db.users.find((x) => x.email === (body?.email || '').trim().toLowerCase());
   if (!u || u.password !== body?.password) fail('Incorrect email or password', 401);
   if (u.blocked) fail('Your account has been blocked', 403);
   return { token: `user:${u._id}`, user: { id: u._id, name: u.name, email: u.email, role: 'user' } };
 });
 route('POST', '/auth/admin-login', ({ body }) => {
-  const a = db.admins.find((x) => x.email === body?.email && x.password === body?.password);
+  const email = (body?.email || '').trim().toLowerCase();
+  const a = db.admins.find((x) => x.email === email && x.password === body?.password);
   if (!a) fail('Incorrect admin credentials', 401);
   return { token: `admin:${a._id}`, user: { id: a._id, name: a.name, email: a.email, role: 'admin' } };
 });

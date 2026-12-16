@@ -19,7 +19,7 @@ router.post('/register', async (req, res, next) => {
 router.post('/login', async (req, res, next) => {
   try {
     const { email, password } = req.body;
-    const user = await User.findOne({ email: (email || '').toLowerCase() });
+    const user = await User.findOne({ email: (email || '').trim().toLowerCase() });
     if (!user || !(await bcrypt.compare(password || '', user.password)))
       return res.status(401).json({ message: 'Incorrect email or password' });
     if (user.blocked) return res.status(403).json({ message: 'Your account has been blocked' });
@@ -34,7 +34,7 @@ router.post('/admin-login', (req, res) => {
   const aEmail = process.env.ADMIN_EMAIL;
   const aPass = process.env.ADMIN_PASSWORD;
   if (!aEmail || !aPass) return res.status(500).json({ message: 'Admin credentials are not set on the server' });
-  if (email !== aEmail || password !== aPass)
+  if ((email || '').trim().toLowerCase() !== aEmail.trim().toLowerCase() || password !== aPass)
     return res.status(401).json({ message: 'Incorrect admin credentials' });
   const token = sign({ id: 'admin', role: 'admin', name: 'Admin' });
   res.json({ token, user: { id: 'admin', name: 'Admin', email: aEmail, role: 'admin' } });
