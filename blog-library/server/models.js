@@ -11,6 +11,7 @@ const User = models.User || model('User', new Schema({
 const Post = models.Post || model('Post', new Schema({
   title: { type: String, required: true, trim: true },
   content: { type: String, required: true },
+  image: { type: String, default: '' },
   author: { type: Schema.Types.ObjectId, ref: 'User', required: true },
   likes: [{ type: Schema.Types.ObjectId, ref: 'User' }],
 }, { timestamps: true }));
@@ -27,6 +28,8 @@ const Book = models.Book || model('Book', new Schema({
   title: { type: String, required: true, trim: true },
   author: { type: String, required: true, trim: true },
   description: { type: String, default: '' },
+  image: { type: String, default: '' },
+  content: { type: String, default: '' },
   copies: { type: Number, required: true, min: 0, default: 1 },
   available: { type: Number, required: true, min: 0, default: 1 },
 }, { timestamps: true }));

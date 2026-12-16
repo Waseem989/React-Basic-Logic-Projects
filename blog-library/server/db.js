@@ -1,12 +1,12 @@
 const mongoose = require('mongoose');
 
-// Serverless me connection cache karna zaroori hai
+// Caching the connection is required in serverless
 let cached = global._mongoose;
 if (!cached) cached = global._mongoose = { conn: null, promise: null };
 
 async function connectDB() {
   if (cached.conn) return cached.conn;
-  if (!process.env.MONGODB_URI) throw new Error('MONGODB_URI set nahi hai');
+  if (!process.env.MONGODB_URI) throw new Error('MONGODB_URI is not set');
   if (!cached.promise) {
     cached.promise = mongoose
       .connect(process.env.MONGODB_URI, { bufferCommands: false })

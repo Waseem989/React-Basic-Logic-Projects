@@ -53,10 +53,10 @@ function Home() {
   if (user) return <Navigate to={user.role === 'admin' ? '/admin' : '/dashboard'} replace />;
   return (
     <div className="hero">
-      <h1>Likho. Padho. Share karo.</h1>
-      <p>Blog posts likho, comments aur replies karo, aur library se books borrow karo.</p>
+      <h1>Write. Read. Share.</h1>
+      <p>Write blog posts, comment and reply, and borrow books from the library.</p>
       <div className="row center">
-        <Link className="btn" to="/register">Account banao</Link>
+        <Link className="btn" to="/register">Create account</Link>
         <Link className="btn ghost" to="/login">Login</Link>
       </div>
     </div>

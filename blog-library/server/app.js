@@ -4,16 +4,16 @@ const connectDB = require('./db');
 
 const app = express();
 app.use(cors());
-app.use(express.json());
+app.use(express.json({ limit: '4mb' }));
 
-// Har request se pehle DB connect (serverless-safe)
+// Connect to the DB before every request (serverless-safe)
 app.use('/api', async (req, res, next) => {
   try {
     await connectDB();
     next();
   } catch (e) {
     console.error(e);
-    res.status(500).json({ message: 'Database connect nahi hua: ' + e.message });
+    res.status(500).json({ message: 'Could not connect to database: ' + e.message });
   }
 });
 
@@ -25,7 +25,7 @@ app.use('/api/books', require('./routes/books'));
 app.use('/api/notifications', require('./routes/notifications'));
 app.use('/api/admin', require('./routes/admin'));
 
-app.use('/api', (req, res) => res.status(404).json({ message: 'Route nahi mila' }));
+app.use('/api', (req, res) => res.status(404).json({ message: 'Route not found' }));
 
 // Central error handler
 app.use((err, req, res, next) => {

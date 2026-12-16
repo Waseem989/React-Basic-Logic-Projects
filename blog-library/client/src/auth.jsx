@@ -15,7 +15,7 @@ export function AuthProvider({ children }) {
 
   useEffect(() => {
     const h = (e) => {
-      // sirf tab logout jab token invalid (401) ho ya account block ho
+      // log out only when the token is invalid (401)
       if (e.detail === 401) logout();
     };
     window.addEventListener('auth-error', h);

@@ -2,7 +2,7 @@ const router = require('express').Router();
 const { Notification } = require('../models');
 const { auth } = require('../middleware');
 
-// Admin ki notifications sab users ke dashboard par
+// Admin notifications are shown on every user's dashboard
 router.get('/', auth, async (req, res, next) => {
   try {
     res.json(await Notification.find().sort('-createdAt').limit(20));

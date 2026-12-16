@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { api } from '../api.js';
+import ImagePicker from '../components/ImagePicker.jsx';
 
 const fmt = (d) => new Date(d).toLocaleString();
 const TABS = ['Overview', 'Users', 'Books', 'Comments', 'Posts', 'Notifications'];
@@ -30,7 +31,7 @@ function Overview() {
       </div>
       <h3>Recent borrow/return</h3>
       <table>
-        <thead><tr><th>User</th><th>Book</th><th>Liya</th><th>Wapas</th></tr></thead>
+        <thead><tr><th>User</th><th>Book</th><th>Borrowed</th><th>Returned</th></tr></thead>
         <tbody>
           {loans.map((l) => (
             <tr key={l._id}>
@@ -48,7 +49,7 @@ function Users() {
   const { data, load } = useList('/admin/users');
   return (
     <table>
-      <thead><tr><th>Naam</th><th>Email</th><th>Joined</th><th>Status</th><th></th></tr></thead>
+      <thead><tr><th>Name</th><th>Email</th><th>Joined</th><th>Status</th><th></th></tr></thead>
       <tbody>
         {data.map((u) => (
           <tr key={u._id}>
@@ -58,7 +59,7 @@ function Users() {
               <button className="btn small ghost" onClick={() => run(() => api(`/admin/users/${u._id}/block`, { method: 'PATCH' }), load)}>
                 {u.blocked ? 'Unblock' : 'Block'}
               </button>
-              <button className="btn small danger" onClick={() => confirm('User aur uska saara data delete?') && run(() => api(`/admin/users/${u._id}`, { method: 'DELETE' }), load)}>Delete</button>
+              <button className="btn small danger" onClick={() => confirm('Delete this user and all their data?') && run(() => api(`/admin/users/${u._id}`, { method: 'DELETE' }), load)}>Delete</button>
             </td>
           </tr>
         ))}
@@ -69,7 +70,7 @@ function Users() {
 
 function Books() {
   const { data, load } = useList('/admin/books');
-  const empty = { title: '', author: '', description: '', copies: 1 };
+  const empty = { title: '', author: '', description: '', copies: 1, image: '', content: '' };
   const [form, setForm] = useState(empty);
   const [editId, setEditId] = useState(null);
 
@@ -81,30 +82,37 @@ function Books() {
       setForm(empty); setEditId(null);
     }, load);
   };
-  const edit = (b) => { setEditId(b._id); setForm({ title: b.title, author: b.author, description: b.description, copies: b.copies }); };
+  const edit = (b) => {
+    setEditId(b._id);
+    setForm({ title: b.title, author: b.author, description: b.description, copies: b.copies, image: b.image || '', content: b.content || '' });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
 
   return (
     <>
       <form className="card" onSubmit={save}>
-        <h3>{editId ? 'Book edit karo' : 'Nayi book add karo'}</h3>
+        <h3>{editId ? 'Edit book' : 'Add new book'}</h3>
         <input required placeholder="Title" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} />
         <input required placeholder="Author" value={form.author} onChange={(e) => setForm({ ...form, author: e.target.value })} />
-        <input placeholder="Description" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />
+        <input placeholder="Short description" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />
+        <textarea rows="4" placeholder="Book text users can read (separate paragraphs with a blank line)" value={form.content} onChange={(e) => setForm({ ...form, content: e.target.value })} />
         <input type="number" min="1" placeholder="Copies" value={form.copies} onChange={(e) => setForm({ ...form, copies: e.target.value })} />
+        <ImagePicker label="Cover image" value={form.image} onChange={(image) => setForm({ ...form, image })} />
         <div className="row">
           <button className="btn">{editId ? 'Update' : 'Add'}</button>
           {editId && <button type="button" className="btn ghost" onClick={() => { setEditId(null); setForm(empty); }}>Cancel</button>}
         </div>
       </form>
       <table>
-        <thead><tr><th>Title</th><th>Author</th><th>Available</th><th></th></tr></thead>
+        <thead><tr><th>Cover</th><th>Title</th><th>Author</th><th>Available</th><th></th></tr></thead>
         <tbody>
           {data.map((b) => (
             <tr key={b._id}>
+              <td>{b.image ? <img className="thumb" src={b.image} alt="" /> : '—'}</td>
               <td>{b.title}</td><td>{b.author}</td><td>{b.available}/{b.copies}</td>
               <td className="row">
                 <button className="btn small ghost" onClick={() => edit(b)}>Edit</button>
-                <button className="btn small danger" onClick={() => confirm('Book delete?') && run(() => api(`/admin/books/${b._id}`, { method: 'DELETE' }), load)}>Delete</button>
+                <button className="btn small danger" onClick={() => confirm('Delete this book?') && run(() => api(`/admin/books/${b._id}`, { method: 'DELETE' }), load)}>Delete</button>
               </td>
             </tr>
           ))}
@@ -123,7 +131,7 @@ function Comments() {
         {data.map((c) => (
           <tr key={c._id}>
             <td>{c.user?.name}</td><td>{c.parent && '↳ '}{c.text}</td><td>{c.post?.title}</td><td>{fmt(c.createdAt)}</td>
-            <td><button className="btn small danger" onClick={() => confirm('Delete (replies samet)?') && run(() => api(`/admin/comments/${c._id}`, { method: 'DELETE' }), load)}>Delete</button></td>
+            <td><button className="btn small danger" onClick={() => confirm('Delete (including replies)?') && run(() => api(`/admin/comments/${c._id}`, { method: 'DELETE' }), load)}>Delete</button></td>
           </tr>
         ))}
       </tbody>
@@ -140,7 +148,7 @@ function Posts() {
         {data.map((p) => (
           <tr key={p._id}>
             <td>{p.title}</td><td>{p.author?.name}</td><td>{fmt(p.createdAt)}</td>
-            <td><button className="btn small danger" onClick={() => confirm('Post delete?') && run(() => api(`/admin/posts/${p._id}`, { method: 'DELETE' }), load)}>Delete</button></td>
+            <td><button className="btn small danger" onClick={() => confirm('Delete this post?') && run(() => api(`/admin/posts/${p._id}`, { method: 'DELETE' }), load)}>Delete</button></td>
           </tr>
         ))}
       </tbody>
@@ -158,7 +166,7 @@ function Notifications() {
   return (
     <>
       <form className="card" onSubmit={send}>
-        <h3>Sab users ko notification bhejo</h3>
+        <h3>Send a notification to all users</h3>
         <textarea required rows="3" value={message} placeholder="Message…" onChange={(e) => setMessage(e.target.value)} />
         <button className="btn">Send</button>
       </form>

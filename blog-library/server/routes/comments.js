@@ -6,7 +6,7 @@ const { auth, userOnly } = require('../middleware');
 router.post('/:id/like', auth, userOnly, async (req, res, next) => {
   try {
     const c = await Comment.findById(req.params.id);
-    if (!c) return res.status(404).json({ message: 'Comment nahi mila' });
+    if (!c) return res.status(404).json({ message: 'Comment not found' });
     const has = c.likes.some((l) => String(l) === req.user.id);
     if (has) c.likes.pull(req.user.id); else c.likes.push(req.user.id);
     await c.save();
@@ -14,12 +14,12 @@ router.post('/:id/like', auth, userOnly, async (req, res, next) => {
   } catch (e) { next(e); }
 });
 
-// Apna comment delete (replies bhi hat jayenge)
+// Delete own comment (its replies are removed too)
 router.delete('/:id', auth, userOnly, async (req, res, next) => {
   try {
     const c = await Comment.findById(req.params.id);
-    if (!c) return res.status(404).json({ message: 'Comment nahi mila' });
-    if (String(c.user) !== req.user.id) return res.status(403).json({ message: 'Sirf apna comment delete kar sakte ho' });
+    if (!c) return res.status(404).json({ message: 'Comment not found' });
+    if (String(c.user) !== req.user.id) return res.status(403).json({ message: 'You can only delete your own comments' });
     await deleteTree(c._id);
     res.json({ ok: true });
   } catch (e) { next(e); }

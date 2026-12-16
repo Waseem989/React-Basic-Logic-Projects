@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../api.js';
 import { useAuth } from '../auth.jsx';
+import BookReader from '../components/BookReader.jsx';
 
 const fmt = (d) => new Date(d).toLocaleDateString();
 
@@ -10,6 +11,7 @@ export default function Dashboard() {
   const [notes, setNotes] = useState([]);
   const [loans, setLoans] = useState([]);
   const [err, setErr] = useState('');
+  const [reading, setReading] = useState(null);
 
   const load = () =>
     Promise.all([api('/notifications'), api('/books/my')])
@@ -26,12 +28,12 @@ export default function Dashboard() {
 
   return (
     <>
-      <h1>Salam, {user.name} 👋</h1>
+      <h1>Welcome, {user.name} 👋</h1>
       {err && <p className="error">{err}</p>}
 
       <section className="card">
         <h2>🔔 Notifications</h2>
-        {notes.length === 0 && <p className="muted">Koi notification nahi.</p>}
+        {notes.length === 0 && <p className="muted">No notifications.</p>}
         {notes.map((n) => (
           <div key={n._id} className="note">
             <span>{n.message}</span>
@@ -41,17 +43,20 @@ export default function Dashboard() {
       </section>
 
       <section className="card">
-        <h2>📖 Meri borrowed books</h2>
-        {active.length === 0 && <p className="muted">Abhi koi book issue nahi. <Link to="/books">Books dekho</Link></p>}
+        <h2>📖 My borrowed books</h2>
+        {active.length === 0 && <p className="muted">No books borrowed right now. <Link to="/books">Browse books</Link></p>}
         {active.map((l) => {
           const late = new Date(l.dueDate) < new Date();
           return (
             <div key={l._id} className="row between item">
               <div>
                 <strong>{l.book?.title}</strong> <span className="muted">— {l.book?.author}</span>
-                <div className={late ? 'error' : 'muted'}>Due: {fmt(l.dueDate)} {late && '(late!)'}</div>
+                <div className={late ? 'error' : 'muted'}>Due: {fmt(l.dueDate)} {late && '(overdue!)'}</div>
               </div>
-              <button className="btn small" onClick={() => giveBack(l.book._id)}>Return</button>
+              <div className="row">
+                <button className="btn small ghost" onClick={() => setReading(l.book._id)}>Read</button>
+                <button className="btn small" onClick={() => giveBack(l.book._id)}>Return</button>
+              </div>
             </div>
           );
         })}
@@ -62,16 +67,17 @@ export default function Dashboard() {
           <h2>🕘 History</h2>
           {history.map((l) => (
             <div key={l._id} className="item muted">
-              {l.book?.title} — wapas: {fmt(l.returnedAt)}
+              {l.book?.title} — returned: {fmt(l.returnedAt)}
             </div>
           ))}
         </section>
       )}
 
       <div className="row">
-        <Link className="btn" to="/blog">Blog padho / likho</Link>
+        <Link className="btn" to="/blog">Read / write blog</Link>
         <Link className="btn ghost" to="/books">Library</Link>
       </div>
+      {reading && <BookReader id={reading} onClose={() => setReading(null)} />}
     </>
   );
 }

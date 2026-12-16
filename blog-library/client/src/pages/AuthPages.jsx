@@ -36,8 +36,8 @@ export function Login() {
     <Form title="Login" submitLabel="Login"
       fields={[{ name: 'email', label: 'Email', type: 'email' }, { name: 'password', label: 'Password', type: 'password' }]}
       onSubmit={async (v) => { await login(v.email, v.password); nav('/dashboard'); }}
-      footer={<><p className="muted">Account nahi hai? <Link to="/register">Register karo</Link></p>
-        <p className="muted hint">Demo: ali@blog.com / User@123 (sara, hamza, ayesha bhi). bilal@blog.com blocked hai.</p></>} />
+      footer={<><p className="muted">Don't have an account? <Link to="/register">Register</Link></p>
+        <p className="muted hint">Demo: ali@blog.com / User@123 (also sara, hamza, ayesha). bilal@blog.com is blocked.</p></>} />
   );
 }
 
@@ -46,10 +46,10 @@ export function Register() {
   const nav = useNavigate();
   if (user) return <Navigate to="/" replace />;
   return (
-    <Form title="Register" submitLabel="Account banao"
-      fields={[{ name: 'name', label: 'Naam' }, { name: 'email', label: 'Email', type: 'email' }, { name: 'password', label: 'Password (min 6)', type: 'password' }]}
+    <Form title="Register" submitLabel="Create account"
+      fields={[{ name: 'name', label: 'Name' }, { name: 'email', label: 'Email', type: 'email' }, { name: 'password', label: 'Password (min 6)', type: 'password' }]}
       onSubmit={async (v) => { await register(v.name, v.email, v.password); nav('/dashboard'); }}
-      footer={<p className="muted">Pehle se account hai? <Link to="/login">Login</Link></p>} />
+      footer={<p className="muted">Already have an account? <Link to="/login">Login</Link></p>} />
   );
 }
 
@@ -61,6 +61,6 @@ export function AdminLogin() {
     <Form title="🔐 Admin Login" submitLabel="Admin Login"
       fields={[{ name: 'email', label: 'Admin Email', type: 'email' }, { name: 'password', label: 'Admin Password', type: 'password' }]}
       onSubmit={async (v) => { await adminLogin(v.email, v.password); nav('/admin'); }}
-      footer={<p className="muted hint">Demo: admin1@blog.com ya admin2@blog.com / Admin@123</p>} />
+      footer={<p className="muted hint">Demo: admin1@blog.com or admin2@blog.com / Admin@123</p>} />
   );
 }

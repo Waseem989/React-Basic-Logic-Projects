@@ -1,7 +1,7 @@
 import { mockRequest } from './mock/mockApi.js';
 
-// Default: MOCK mode (static data, koi backend nahi chahiye).
-// Real Express/MongoDB backend use karna ho to client/.env me:  VITE_USE_MOCK=false
+// Default: MOCK mode (static data, no backend needed).
+// To use the real Express/MongoDB backend, set in client/.env:  VITE_USE_MOCK=false
 const USE_MOCK = import.meta.env.VITE_USE_MOCK !== 'false';
 const BASE = '/api';
 
@@ -31,7 +31,7 @@ export async function api(path, { method = 'GET', body } = {}) {
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
     notifyAuthError(res.status);
-    throw new Error(data.message || 'Kuch galat ho gaya');
+    throw new Error(data.message || 'Something went wrong');
   }
   return data;
 }

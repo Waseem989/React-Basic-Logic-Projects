@@ -1,5 +1,5 @@
-// Fake backend: real API jaisa behaviour, lekin data memory mein (seed se shuru).
-// Reload karne par db dobara seed ho jata hai.
+// Fake backend: behaves like the real API, but data lives in memory (starts from the seed).
+// On page reload the db is re-seeded.
 import { seed } from './data.js';
 
 const db = seed();
@@ -22,28 +22,28 @@ const bySortDesc = (k) => (a, b) => new Date(b[k]) - new Date(a[k]);
 
 function currentUser() {
   const token = localStorage.getItem('token');
-  if (!token) fail('Pehle login karo', 401);
+  if (!token) fail('Please log in first', 401);
   const [role, id] = token.split(':');
   if (role === 'admin') {
     const a = db.admins.find((x) => x._id === id);
-    if (!a) fail('Token invalid ya expire', 401);
+    if (!a) fail('Invalid or expired token', 401);
     return { id: a._id, role: 'admin', name: a.name };
   }
   const u = userById(id);
-  if (!u) fail('Token invalid ya expire', 401);
-  if (u.blocked) fail('Aapka account block hai', 403);
+  if (!u) fail('Invalid or expired token', 401);
+  if (u.blocked) fail('Your account has been blocked', 403);
   return { id: u._id, role: 'user', name: u.name };
 }
 const needAuth = (ctx) => { ctx.user = currentUser(); };
-const needUser = (ctx) => { needAuth(ctx); if (ctx.user.role !== 'user') fail('Sirf user ke liye', 403); };
-const needAdmin = (ctx) => { needAuth(ctx); if (ctx.user.role !== 'admin') fail('Sirf admin ke liye', 403); };
+const needUser = (ctx) => { needAuth(ctx); if (ctx.user.role !== 'user') fail('Users only', 403); };
+const needAdmin = (ctx) => { needAuth(ctx); if (ctx.user.role !== 'admin') fail('Admins only', 403); };
 
 const commentShape = (c, uid) => ({
   _id: c._id, text: c.text, parent: c.parent, user: pubUser(c.user), createdAt: c.createdAt,
   likeCount: c.likes.length, liked: has(c.likes, uid),
 });
 const postShape = (p, uid) => ({
-  _id: p._id, title: p.title, content: p.content, author: pubUser(p.author), createdAt: p.createdAt,
+  _id: p._id, title: p.title, content: p.content, image: p.image || '', author: pubUser(p.author), createdAt: p.createdAt,
   likeCount: p.likes.length, liked: has(p.likes, uid),
   commentCount: db.comments.filter((c) => c.post === p._id).length,
 });
@@ -71,22 +71,22 @@ const route = (method, pattern, handler) =>
 // Auth
 route('POST', '/auth/register', ({ body }) => {
   const { name, email, password } = body || {};
-  if (!name || !email || !password) fail('Saari fields zaroori hain');
-  if (password.length < 6) fail('Password kam az kam 6 characters ka ho');
-  if (db.users.some((u) => u.email === email.toLowerCase())) fail('Ye email pehle se registered hai', 409);
+  if (!name || !email || !password) fail('All fields are required');
+  if (password.length < 6) fail('Password must be at least 6 characters');
+  if (db.users.some((u) => u.email === email.toLowerCase())) fail('This email is already registered', 409);
   const u = { _id: newId('u'), name, email: email.toLowerCase(), password, blocked: false, createdAt: now() };
   db.users.push(u);
   return { token: `user:${u._id}`, user: { id: u._id, name: u.name, email: u.email, role: 'user' } };
 });
 route('POST', '/auth/login', ({ body }) => {
   const u = db.users.find((x) => x.email === (body?.email || '').toLowerCase());
-  if (!u || u.password !== body?.password) fail('Email ya password galat hai', 401);
-  if (u.blocked) fail('Aapka account block hai', 403);
+  if (!u || u.password !== body?.password) fail('Incorrect email or password', 401);
+  if (u.blocked) fail('Your account has been blocked', 403);
   return { token: `user:${u._id}`, user: { id: u._id, name: u.name, email: u.email, role: 'user' } };
 });
 route('POST', '/auth/admin-login', ({ body }) => {
   const a = db.admins.find((x) => x.email === body?.email && x.password === body?.password);
-  if (!a) fail('Admin credentials galat hain', 401);
+  if (!a) fail('Incorrect admin credentials', 401);
   return { token: `admin:${a._id}`, user: { id: a._id, name: a.name, email: a.email, role: 'admin' } };
 });
 route('GET', '/auth/me', (ctx) => {
@@ -103,22 +103,22 @@ route('GET', '/auth/me', (ctx) => {
 route('GET', '/posts', (ctx) => { needAuth(ctx); return [...db.posts].sort(bySortDesc('createdAt')).map((p) => postShape(p, ctx.user.id)); });
 route('POST', '/posts', (ctx) => {
   needUser(ctx);
-  const { title, content } = ctx.body || {};
-  if (!title || !content) fail('Title aur content zaroori hain');
-  const p = { _id: newId('p'), author: ctx.user.id, title, content, likes: [], createdAt: now() };
+  const { title, content, image } = ctx.body || {};
+  if (!title || !content) fail('Title and content are required');
+  const p = { _id: newId('p'), author: ctx.user.id, title, content, image: image || '', likes: [], createdAt: now() };
   db.posts.push(p);
   return postShape(p, ctx.user.id);
 });
 route('POST', '/posts/:id/like', (ctx) => {
   needUser(ctx);
-  const p = db.posts.find((x) => x._id === ctx.params[0]) || fail('Post nahi mili', 404);
+  const p = db.posts.find((x) => x._id === ctx.params[0]) || fail('Post not found', 404);
   const liked = toggle(p.likes, ctx.user.id);
   return { liked, likeCount: p.likes.length };
 });
 route('DELETE', '/posts/:id', (ctx) => {
   needUser(ctx);
-  const p = db.posts.find((x) => x._id === ctx.params[0]) || fail('Post nahi mili', 404);
-  if (p.author !== ctx.user.id) fail('Sirf apni post delete kar sakte ho', 403);
+  const p = db.posts.find((x) => x._id === ctx.params[0]) || fail('Post not found', 404);
+  if (p.author !== ctx.user.id) fail('You can only delete your own posts', 403);
   deletePost(p._id);
   return { ok: true };
 });
@@ -131,9 +131,9 @@ route('POST', '/posts/:id/comments', (ctx) => {
   needUser(ctx);
   const postId = ctx.params[0];
   const { text, parent } = ctx.body || {};
-  if (!text?.trim()) fail('Comment khali nahi ho sakta');
-  if (!db.posts.some((p) => p._id === postId)) fail('Post nahi mili', 404);
-  if (parent && !db.comments.some((c) => c._id === parent && c.post === postId)) fail('Parent comment nahi mila', 404);
+  if (!text?.trim()) fail('Comment cannot be empty');
+  if (!db.posts.some((p) => p._id === postId)) fail('Post not found', 404);
+  if (parent && !db.comments.some((c) => c._id === parent && c.post === postId)) fail('Parent comment not found', 404);
   const c = { _id: newId('c'), post: postId, user: ctx.user.id, parent: parent || null, text: text.trim(), likes: [], createdAt: now() };
   db.comments.push(c);
   return commentShape(c, ctx.user.id);
@@ -142,14 +142,14 @@ route('POST', '/posts/:id/comments', (ctx) => {
 // Comments
 route('POST', '/comments/:id/like', (ctx) => {
   needUser(ctx);
-  const c = db.comments.find((x) => x._id === ctx.params[0]) || fail('Comment nahi mila', 404);
+  const c = db.comments.find((x) => x._id === ctx.params[0]) || fail('Comment not found', 404);
   const liked = toggle(c.likes, ctx.user.id);
   return { liked, likeCount: c.likes.length };
 });
 route('DELETE', '/comments/:id', (ctx) => {
   needUser(ctx);
-  const c = db.comments.find((x) => x._id === ctx.params[0]) || fail('Comment nahi mila', 404);
-  if (c.user !== ctx.user.id) fail('Sirf apna comment delete kar sakte ho', 403);
+  const c = db.comments.find((x) => x._id === ctx.params[0]) || fail('Comment not found', 404);
+  if (c.user !== ctx.user.id) fail('You can only delete your own comments', 403);
   deleteCommentTree(c._id);
   return { ok: true };
 });
@@ -157,7 +157,7 @@ route('DELETE', '/comments/:id', (ctx) => {
 // Books (user)
 route('GET', '/books', (ctx) => {
   needAuth(ctx);
-  return [...db.books].sort((a, b) => a.title.localeCompare(b.title)).map((b) => ({
+  return [...db.books].sort((a, b) => a.title.localeCompare(b.title)).map(({ content, ...b }) => ({
     ...b, borrowedByMe: ctx.user.role === 'user' && !!activeLoan(ctx.user.id, b._id),
   }));
 });
@@ -168,11 +168,15 @@ route('GET', '/books/my', (ctx) => {
     return { ...b, book: bk ? { _id: bk._id, title: bk.title, author: bk.author } : null };
   });
 });
+route('GET', '/books/:id', (ctx) => {
+  needAuth(ctx);
+  return db.books.find((x) => x._id === ctx.params[0]) || fail('Book not found', 404);
+});
 route('POST', '/books/:id/borrow', (ctx) => {
   needUser(ctx);
-  const bk = db.books.find((x) => x._id === ctx.params[0]) || fail('Book nahi mili', 404);
-  if (activeLoan(ctx.user.id, bk._id)) fail('Ye book aap ke paas pehle se hai');
-  if (bk.available <= 0) fail('Book abhi available nahi hai');
+  const bk = db.books.find((x) => x._id === ctx.params[0]) || fail('Book not found', 404);
+  if (activeLoan(ctx.user.id, bk._id)) fail('You already have this book');
+  if (bk.available <= 0) fail('This book is not available right now');
   bk.available -= 1;
   const b = { _id: newId('br'), user: ctx.user.id, book: bk._id, borrowedAt: now(), dueDate: new Date(Date.now() + 14 * 864e5).toISOString(), returnedAt: null };
   db.borrows.push(b);
@@ -180,7 +184,7 @@ route('POST', '/books/:id/borrow', (ctx) => {
 });
 route('POST', '/books/:id/return', (ctx) => {
   needUser(ctx);
-  const loan = activeLoan(ctx.user.id, ctx.params[0]) || fail('Ye book aap ne borrow nahi ki');
+  const loan = activeLoan(ctx.user.id, ctx.params[0]) || fail('You have not borrowed this book');
   loan.returnedAt = now();
   const bk = db.books.find((x) => x._id === ctx.params[0]);
   if (bk) bk.available += 1;
@@ -201,7 +205,7 @@ route('GET', '/admin/users', (ctx) => {
 });
 route('PATCH', '/admin/users/:id/block', (ctx) => {
   needAdmin(ctx);
-  const u = userById(ctx.params[0]) || fail('User nahi mila', 404);
+  const u = userById(ctx.params[0]) || fail('User not found', 404);
   u.blocked = !u.blocked;
   return { blocked: u.blocked };
 });
@@ -225,20 +229,22 @@ route('DELETE', '/admin/users/:id', (ctx) => {
 route('GET', '/admin/books', (ctx) => { needAdmin(ctx); return [...db.books].sort(bySortDesc('createdAt')); });
 route('POST', '/admin/books', (ctx) => {
   needAdmin(ctx);
-  const { title, author, description, copies } = ctx.body || {};
-  if (!title || !author) fail('Title aur author zaroori hain');
+  const { title, author, description, copies, image, content } = ctx.body || {};
+  if (!title || !author) fail('Title and author are required');
   const n = Math.max(1, Number(copies) || 1);
-  const b = { _id: newId('b'), title, author, description: description || '', copies: n, available: n, createdAt: now() };
+  const b = { _id: newId('b'), title, author, description: description || '', image: image || '', content: content || '', copies: n, available: n, createdAt: now() };
   db.books.push(b);
   return b;
 });
 route('PUT', '/admin/books/:id', (ctx) => {
   needAdmin(ctx);
-  const b = db.books.find((x) => x._id === ctx.params[0]) || fail('Book nahi mili', 404);
-  const { title, author, description, copies } = ctx.body || {};
+  const b = db.books.find((x) => x._id === ctx.params[0]) || fail('Book not found', 404);
+  const { title, author, description, copies, image, content } = ctx.body || {};
   if (title) b.title = title;
   if (author) b.author = author;
   if (description !== undefined) b.description = description;
+  if (image !== undefined) b.image = image;
+  if (content !== undefined) b.content = content;
   if (copies !== undefined) {
     const out = b.copies - b.available;
     const n = Math.max(out, Number(copies) || 0);
@@ -250,7 +256,7 @@ route('PUT', '/admin/books/:id', (ctx) => {
 route('DELETE', '/admin/books/:id', (ctx) => {
   needAdmin(ctx);
   const id = ctx.params[0];
-  if (db.borrows.some((b) => b.book === id && !b.returnedAt)) fail('Ye book abhi issue hai, pehle return hone do');
+  if (db.borrows.some((b) => b.book === id && !b.returnedAt)) fail('This book is currently on loan; wait until it is returned');
   db.books = db.books.filter((b) => b._id !== id);
   db.borrows = db.borrows.filter((b) => b.book !== id);
   return { ok: true };
@@ -282,7 +288,7 @@ route('DELETE', '/admin/comments/:id', (ctx) => { needAdmin(ctx); deleteCommentT
 route('GET', '/admin/notifications', (ctx) => { needAdmin(ctx); return [...db.notifications].sort(bySortDesc('createdAt')); });
 route('POST', '/admin/notifications', (ctx) => {
   needAdmin(ctx);
-  if (!ctx.body?.message?.trim()) fail('Message likho');
+  if (!ctx.body?.message?.trim()) fail('Please write a message');
   const n = { _id: newId('n'), message: ctx.body.message.trim(), createdAt: now() };
   db.notifications.push(n);
   return n;
@@ -301,7 +307,7 @@ export async function mockRequest(path, { method = 'GET', body } = {}) {
     const m = path.match(r.re);
     if (!m) continue;
     const out = r.handler({ params: m.slice(1), body, user: null });
-    return JSON.parse(JSON.stringify(out)); // real API ki tarah copy do
+    return JSON.parse(JSON.stringify(out)); // return a copy, like a real API
   }
-  fail('Route nahi mila', 404);
+  fail('Route not found', 404);
 }

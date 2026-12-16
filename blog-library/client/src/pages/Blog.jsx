@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { api } from '../api.js';
 import { useAuth } from '../auth.jsx';
+import ImagePicker from '../components/ImagePicker.jsx';
 
 const when = (d) => new Date(d).toLocaleString();
 
@@ -35,7 +36,7 @@ function CommentNode({ c, children, me, onReply, onLike, onDelete }) {
         {c.user?._id === me && <button className="link danger" onClick={() => onDelete(c)}>Delete</button>}
       </div>
       {replying && (
-        <CommentForm autoFocus placeholder={`${c.user?.name} ko reply…`} onCancel={() => setReplying(false)}
+        <CommentForm autoFocus placeholder={`Reply to ${c.user?.name}…`} onCancel={() => setReplying(false)}
           onSubmit={async (t) => { await onReply(t, c._id); setReplying(false); }} />
       )}
       {children.length > 0 && <div className="replies">{children}</div>}
@@ -59,7 +60,7 @@ function Comments({ postId, onCount }) {
     try { await api(`/comments/${c._id}/like`, { method: 'POST' }); await load(); } catch (e) { setErr(e.message); }
   };
   const del = async (c) => {
-    if (!confirm('Comment (aur uske replies) delete karein?')) return;
+    if (!confirm('Delete this comment (and its replies)?')) return;
     try { await api(`/comments/${c._id}`, { method: 'DELETE' }); await load(); } catch (e) { setErr(e.message); }
   };
 
@@ -80,12 +81,13 @@ function Comments({ postId, onCount }) {
   return (
     <div className="comments">
       {err && <p className="error">{err}</p>}
-      <CommentForm placeholder="Comment likho…" onSubmit={(t) => add(t)} />
+      <CommentForm placeholder="Write a comment…" onSubmit={(t) => add(t)} />
       {render('root')}
     </div>
   );
 }
 
+// Blog card: image -> title -> paragraph
 function PostCard({ post, me, onDelete }) {
   const [p, setP] = useState(post);
   const [open, setOpen] = useState(false);
@@ -97,6 +99,7 @@ function PostCard({ post, me, onDelete }) {
 
   return (
     <article className="card">
+      {p.image && <img className="post-image" src={p.image} alt={p.title} />}
       <h3>{p.title}</h3>
       <small className="muted">{p.author?.name} • {when(p.createdAt)}</small>
       <p className="content">{p.content}</p>
@@ -113,7 +116,8 @@ function PostCard({ post, me, onDelete }) {
 export default function Blog() {
   const { user } = useAuth();
   const [posts, setPosts] = useState([]);
-  const [form, setForm] = useState({ title: '', content: '' });
+  const [form, setForm] = useState({ title: '', content: '', image: '' });
+  const [mine, setMine] = useState(false);
   const [err, setErr] = useState('');
 
   const load = () => api('/posts').then(setPosts).catch((e) => setErr(e.message));
@@ -124,27 +128,39 @@ export default function Blog() {
     try {
       const p = await api('/posts', { method: 'POST', body: form });
       setPosts([p, ...posts]);
-      setForm({ title: '', content: '' });
+      setForm({ title: '', content: '', image: '' });
     } catch (x) { setErr(x.message); }
   };
   const del = async (p) => {
-    if (!confirm('Post delete karein?')) return;
+    if (!confirm('Delete this post?')) return;
     try { await api(`/posts/${p._id}`, { method: 'DELETE' }); setPosts(posts.filter((x) => x._id !== p._id)); }
     catch (x) { setErr(x.message); }
   };
+
+  const myCount = posts.filter((p) => p.author?._id === user.id).length;
+  const shown = mine ? posts.filter((p) => p.author?._id === user.id) : posts;
 
   return (
     <>
       <h1>✍️ Blog</h1>
       <form className="card" onSubmit={create}>
-        <h3>Nayi post</h3>
+        <h3>New post</h3>
         <input required placeholder="Title" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} />
-        <textarea required rows="4" placeholder="Kya soch rahe ho?" value={form.content} onChange={(e) => setForm({ ...form, content: e.target.value })} />
+        <textarea required rows="4" placeholder="What's on your mind?" value={form.content} onChange={(e) => setForm({ ...form, content: e.target.value })} />
+        <ImagePicker value={form.image} onChange={(image) => setForm({ ...form, image })} />
         {err && <p className="error">{err}</p>}
         <button className="btn">Publish</button>
       </form>
-      {posts.length === 0 && <p className="muted">Abhi koi post nahi. Pehli post tum likho!</p>}
-      {posts.map((p) => <PostCard key={p._id} post={p} me={user.id} onDelete={del} />)}
+
+      <div className="filters">
+        <button className={!mine ? 'chip active' : 'chip'} onClick={() => setMine(false)}>All blogs ({posts.length})</button>
+        <button className={mine ? 'chip active' : 'chip'} onClick={() => setMine(true)}>My blogs ({myCount})</button>
+      </div>
+
+      {shown.length === 0 && (
+        <p className="muted">{mine ? "You haven't written any posts yet." : 'No posts yet. Be the first to write one!'}</p>
+      )}
+      {shown.map((p) => <PostCard key={p._id} post={p} me={user.id} onDelete={del} />)}
     </>
   );
 }
