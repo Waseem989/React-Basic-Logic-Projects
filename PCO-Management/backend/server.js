@@ -31,6 +31,17 @@ app.get("/", (req, res) => {
 // Start server
 const PORT = process.env.PORT || 5000;
 
+app.post("/test-body", (req, res) => {
+  console.log("BODY:", req.body);
+  console.log("CONTENT TYPE:", req.headers["content-type"]);
+
+  res.status(200).json({
+    message: "JSON received successfully",
+    bodyReceived: req.body ?? null,
+    contentType: req.headers["content-type"] ?? null,
+  });
+});
+
 app.listen(PORT, () => {
   console.log(`Server running on port ${PORT}`);
 });
