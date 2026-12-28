@@ -38,13 +38,13 @@ const Navbar = () => {
   const location = useLocation();
 
   React.useEffect(() => {
-    if(location.pathname !== '/'){
-        setIsScrolled(true);
-        return;
-    }else{
-        setIsScrolled(false)
+    if (location.pathname !== "/") {
+      setIsScrolled(true);
+      return;
+    } else {
+      setIsScrolled(false);
     }
-    setIsScrolled(prev =>location.pathname !=='/'?true:prev)
+    setIsScrolled((prev) => (location.pathname !== "/" ? true : prev));
     const handleScroll = () => {
       setIsScrolled(window.scrollY > 10);
     };
