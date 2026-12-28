@@ -3,6 +3,8 @@ import Hero from '../components/Hero'
 import Featureddestination from '../components/Featureddestination'
 import ExclusiveOffers from '../components/ExclusiveOffers'
 import Testimonoial from '../components/Testimonoial'
+import NewsLetters from '../components/NewsLetters'
+
 
 const Home = () => {
   return (
@@ -11,6 +13,9 @@ const Home = () => {
       <Featureddestination/>
       <ExclusiveOffers/>
       <Testimonoial/>
+      <NewsLetters/>
+     
+     
     </>
   )
 }
