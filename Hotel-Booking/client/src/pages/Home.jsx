@@ -6,6 +6,7 @@ import Testimonoial from '../components/Testimonoial'
 import NewsLetters from '../components/NewsLetters'
 
 
+
 const Home = () => {
   return (
     <>
@@ -14,6 +15,7 @@ const Home = () => {
       <ExclusiveOffers/>
       <Testimonoial/>
       <NewsLetters/>
+    
      
      
     </>
