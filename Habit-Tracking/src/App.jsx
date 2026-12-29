@@ -382,10 +382,11 @@ export default function App() {
 
           <div className="overflow-hidden border border-gray-200">
 
-            <div className="bg-[#12365f] px-3 py-4 text-center text-white">
+            <div className="bg-[#125f57] px-3 py-4 text-center text-white">
               <h1 className="text-xl font-black tracking-wide">
                 HABIT TRACKER
               </h1>
+              
             </div>
 
             <div className="bg-[#12365f] py-2 text-center text-sm font-bold text-white border-2 ">
@@ -436,14 +437,14 @@ export default function App() {
 
             </div>
 
-            <div className="bg-[#12365f] p-2 text-center text-xs font-bold text-white">
+            <div className="bg-[#125f56] p-2 text-center text-xs font-bold text-white">
               HABIT MANAGEMENT
             </div>
 
             <div className="p-3">
               <button
                 onClick={openAddModal}
-                className="flex w-full items-center justify-center gap-2 rounded bg-[#12365f] p-3 text-sm font-bold text-white transition hover:bg-blue-800"
+                className="flex w-full items-center justify-center gap-2 rounded bg-[#12365f] p-3 text-sm font-bold text-white transition hover:bg-[#617286]"
               >
                 <Plus size={16} />
                 ADD NEW HABIT
@@ -456,7 +457,7 @@ export default function App() {
 
           <section className="min-w-0 border border-gray-200">
 
-            <h2 className="bg-[#12365f] p-2 text-center text-sm font-bold text-white">
+            <h2 className="bg-[#125f56] p-2 text-center text-sm font-bold text-white">
               Daily Progress
             </h2>
 
@@ -477,6 +478,7 @@ export default function App() {
                     tick={{ fontSize: 9 }}
                     interval={0}
                   />
+                
 
                   <YAxis
                     domain={[0, 100]}
@@ -502,7 +504,7 @@ export default function App() {
 
           <section className="min-w-0 border border-gray-200">
 
-            <div className="flex items-center justify-between bg-[#12365f] px-3 py-2 text-white">
+            <div className="flex items-center justify-between bg-[#125f56] px-3 py-2 text-white">
               <h2 className="text-sm font-bold">
                 Weekly Progress
               </h2>
@@ -553,7 +555,7 @@ export default function App() {
 
           <section className="min-w-0 border border-gray-200">
 
-            <h2 className="bg-[#12365f] p-2 text-center text-sm font-bold text-white">
+            <h2 className="bg-[#125f56] p-2 text-center text-sm font-bold text-white">
               Overall Status
             </h2>
 
@@ -579,7 +581,7 @@ export default function App() {
                   {
                     label: "Left",
                     value: totalLeft,
-                    color: "bg-red-500",
+                    color: "bg-red-400",
                     textColor: "text-red-600",
                   },
                 ].map(({ label, value, color, textColor }) => (
@@ -620,7 +622,7 @@ export default function App() {
                       stroke="none"
                     >
                       <Cell fill="#16a34a" />
-                      <Cell fill="#ef4444" />
+                      <Cell fill="#ef4424" />
                     </Pie>
 
                   </PieChart>
@@ -650,7 +652,7 @@ export default function App() {
 
           <div className="min-w-0 border border-gray-200">
 
-            <h2 className="bg-[#12365f] p-2 text-center text-sm font-bold text-white">
+            <h2 className="bg-[#125f56] p-2 text-center text-sm font-bold text-white">
               Monthly Habit Tracker
             </h2>
 
@@ -803,7 +805,7 @@ export default function App() {
 
           <div className="min-w-0 border border-gray-200">
 
-            <h2 className="bg-[#12365f] p-2 text-center text-sm font-bold text-white">
+            <h2 className="bg-[#125f56] p-2 text-center text-sm font-bold text-white">
               Habit Performance
             </h2>
 
